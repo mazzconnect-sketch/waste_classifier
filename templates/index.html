@@ -2,1188 +2,844 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AI Eco Vision — Smart Waste Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Eco Vision — Smart Waste Classification Studio</title>
   <link rel="stylesheet" href="/static/fonts/fonts.css" />
   <style>
     :root {
-      --bg-canvas: #f4f6f5;
-      --card-bg: #ffffff;
-      --card-border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --hero-grad: linear-gradient(135deg, #072f1c 0%, #0f4c2e 55%, #166534 100%);
-      --btn-primary: #16a34a;
-      --btn-primary-hover: #15803d;
-      --btn-tint-bg: rgba(22, 163, 74, 0.10);
-      --btn-tint-border: rgba(22, 163, 74, 0.32);
-      --btn-tint-text: #15803d;
-      --btn-surface-bg: #ffffff;
-      --btn-surface-border: #cbd5e1;
-      --btn-surface-text: #0f172a;
-      --accent-soft: #dcfce7;
-      --accent-text: #15803d;
-      --pill-bg: #f1f5f9;
-      --shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
-      --radius-card: 16px;
-      --radius-btn: 14px;
-      --radius-sm: 10px;
-      --container-max: 1460px;
-      --container-pad: 56px;
+      --bg-page: #f3f6f4;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8faf9;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --border-color: #e5e7eb;
+      --green-dark: #0f5132;
+      --green-mid: #198754;
+      --green-light: #e6f4ea;
+      --green-accent: #22c55e;
+      --shadow-sm: 0 4px 16px rgba(15, 81, 50, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 12px;
     }
 
     body.dark {
-      --bg-canvas: #0c0e12;
-      --card-bg: #15181e;
-      --card-border: #252a34;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --hero-grad: linear-gradient(135deg, #041d11 0%, #0a3620 55%, #114b2d 100%);
-      --btn-primary: #22c55e;
-      --btn-primary-hover: #16a34a;
-      --btn-tint-bg: rgba(34, 197, 94, 0.14);
-      --btn-tint-border: rgba(34, 197, 94, 0.34);
-      --btn-tint-text: #4ade80;
-      --btn-surface-bg: #252930;
-      --btn-surface-border: #333944;
-      --btn-surface-text: #f8fafc;
-      --accent-soft: rgba(34, 197, 94, 0.14);
-      --accent-text: #4ade80;
-      --pill-bg: #1f242d;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --bg-page: #0d1310;
+      --bg-card: #161f1b;
+      --bg-subtle: #1c2722;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #27352e;
+      --green-light: #163325;
+      --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    h1, h2, h3, .font-display {
-      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
     }
 
     body {
-      background: var(--bg-canvas);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
       color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      transition: background 0.2s ease, color 0.2s ease;
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* 4-Tier Squircle Button System */
-    .btn {
-      border-radius: var(--radius-btn);
-      padding: 12px 20px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
-      text-decoration: none;
-      line-height: 1.2;
-    }
-
-    .btn:hover { transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-
-    .btn-solid {
-      background: var(--btn-primary);
+    /* Top Hero Header */
+    .hero-wrapper {
+      background: linear-gradient(135deg, #0b3d26 0%, #146c43 65%, #198754 100%);
       color: #ffffff;
-      border: 1px solid transparent;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
-    }
-    .btn-solid:hover { background: var(--btn-primary-hover); }
-
-    .btn-tint {
-      background: var(--btn-tint-bg);
-      color: var(--btn-tint-text);
-      border: 1px solid var(--btn-tint-border);
-    }
-    .btn-tint:hover { border-color: var(--btn-primary); }
-
-    .btn-hero-tint {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-    }
-    .btn-hero-tint:hover { background: rgba(255, 255, 255, 0.2); }
-
-    .btn-link {
-      background: transparent;
-      color: var(--btn-tint-text);
-      border: none;
-      padding: 10px 8px;
-    }
-    .btn-link:hover { opacity: 0.85; }
-
-    .btn-mini {
-      background: var(--pill-bg);
-      color: var(--text-main);
-      border: 1px solid var(--card-border);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: border-color 0.15s ease;
-    }
-    .btn-mini:hover { border-color: var(--btn-primary); }
-
-    /* Hero Header with Balanced Outer Margins */
-    .hero {
-      width: 100%;
-      background: var(--hero-grad);
-      color: #ffffff;
-      padding: 18px var(--container-pad) 52px;
+      padding: 18px 28px 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .hero-inner {
-      max-width: var(--container-max);
-      margin: 0 auto;
-      width: 100%;
-    }
-
-    .navbar {
+    .topbar {
+      max-width: 1240px;
+      margin: 0 auto 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 28px;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      font-weight: 800;
-      font-size: 1.08rem;
-      letter-spacing: -0.02em;
+      gap: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
     }
 
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-sm);
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
     }
 
-    /* Clean 3-Tab Switcher */
     .nav-tabs {
       display: flex;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: var(--radius-btn);
+      background: rgba(0, 0, 0, 0.22);
       padding: 4px;
+      border-radius: 12px;
       gap: 4px;
     }
 
-    .nav-tab {
-      background: transparent;
+    .nav-btn {
       border: none;
-      color: rgba(255, 255, 255, 0.84);
-      padding: 8px 18px;
-      border-radius: var(--radius-sm);
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: #0b3d26;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: all 0.18s ease;
     }
 
-    .nav-tab:hover { color: #ffffff; }
-
-    .nav-tab.active {
-      background: #ffffff;
-      color: #0f172a;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-nav {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.18s ease;
-    }
-
-    .btn-nav:hover { background: rgba(255, 255, 255, 0.24); }
-
-    /* Hero Split */
-    .hero-grid {
+    .hero-content {
+      max-width: 1240px;
+      margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
+      grid-template-columns: 1.4fr 1fr;
       gap: 24px;
       align-items: center;
     }
 
-    .hero-kicker {
-      font-size: 0.84rem;
-      color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 6px;
+    .hero-subtitle {
+      font-size: 0.85rem;
+      color: #bbf7d0;
       font-weight: 500;
+      margin-bottom: 6px;
     }
 
     .hero-title {
-      font-size: 2.3rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2.1rem;
       font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
     }
 
-    .hero-cta-row {
+    .cta-row {
       display: flex;
       gap: 12px;
       flex-wrap: wrap;
     }
 
-    /* Right Hero Status Card */
-    .status-card {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: var(--radius-card);
-      padding: 20px 22px;
+    .btn-primary {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
     }
 
-    .status-card-top {
+    .btn-primary:hover {
+      background: #4ade80;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .status-banner {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .status-banner-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.85);
-      margin-bottom: 10px;
+      color: #d1fae5;
+      margin-bottom: 8px;
     }
 
-    .badge-live {
+    .offline-badge {
       background: rgba(34, 197, 94, 0.24);
-      border: 1px solid rgba(74, 222, 128, 0.45);
-      color: #bbf7d0;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      border: 1px solid rgba(134, 239, 172, 0.45);
+      color: #dcfce7;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.75rem;
     }
 
-    .status-metric {
-      font-size: 1.9rem;
+    .status-headline {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.55rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
       margin-bottom: 4px;
     }
 
-    .status-sub {
+    .status-meta {
       font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.78);
+      color: #bbf7d0;
     }
 
-    /* Workspace Container with ~1 Inch Side Spacing */
-    .workspace {
-      max-width: var(--container-max);
-      margin: -28px auto 36px;
-      width: 100%;
-      flex: 1;
-      padding: 0 var(--container-pad);
+    /* Main Workspace */
+    .container {
+      max-width: 1240px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
     }
 
-    .view-section {
+    .tab-section {
       display: none;
-      width: 100%;
     }
 
-    .view-section.active {
+    .tab-section.active {
       display: block;
     }
 
-    /* Home Bento Grid */
-    .home-grid {
-      width: 100%;
+    .studio-grid {
       display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 18px;
-      align-items: stretch;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
     }
 
     .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-card);
-      padding: 22px;
-      box-shadow: var(--shadow);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .col-scanner {
-      grid-column: span 6;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .col-right {
-      grid-column: span 6;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 18px;
-    }
-
-    .card-head {
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
-      gap: 8px;
     }
 
-    .card-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 0.92rem;
+    .card-title {
       font-weight: 700;
+      font-size: 0.95rem;
       color: var(--text-main);
     }
 
-    .icon-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--pill-bg);
-      color: var(--text-main);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+    .badge-chip {
+      background: var(--green-light);
+      color: var(--green-mid);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
-    /* Viewport */
-    .viewport {
+    .viewer-box {
       position: relative;
       width: 100%;
-      flex: 1;
-      min-height: 340px;
-      background: var(--pill-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-
-    video, #previewImg {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: none;
-    }
-
-    .empty-prompt {
-      text-align: center;
-      color: var(--text-muted);
-      padding: 24px;
+      min-height: 360px;
+      background: var(--bg-subtle);
+      border: 1.5px dashed var(--border-color);
+      border-radius: var(--radius-md);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .viewer-box video,
+    .viewer-box img {
+      max-width: 100%;
+      max-height: 410px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .viewer-box canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: none;
+    }
+
+    .placeholder-text {
+      color: var(--text-muted);
       font-size: 0.9rem;
     }
 
-    #trackBox {
-      position: absolute;
-      border: 2.5px solid #22c55e;
-      background: rgba(34, 197, 94, 0.1);
-      border-radius: 8px;
+    .camera-controls {
+      margin-top: 12px;
       display: none;
-      pointer-events: none;
-      transition: all 0.08s linear;
-    }
-
-    #trackTag {
-      position: absolute;
-      top: -24px;
-      left: 0;
-      background: #16a34a;
-      color: #ffffff;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .scanner-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      justify-content: center;
     }
 
-    #captureBtn { display: none; }
+    .right-stack {
+      display: grid;
+      gap: 18px;
+    }
 
-    /* Result KPIs */
-    .kpi-value {
-      font-size: 2rem;
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .detected-value {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.65rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      margin: 10px 0 12px;
-    }
-
-    .chip-green {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 8px;
+      margin: 6px 0 8px;
+      letter-spacing: -0.01em;
     }
 
     .bin-display {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-top: 14px;
+      gap: 12px;
+      margin-top: 10px;
     }
 
-    .bin-icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
+    .bin-swatch {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
       background: #0284c7;
       color: #ffffff;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
       flex-shrink: 0;
     }
 
-    .bin-title {
-      font-size: 1rem;
+    .bin-label {
       font-weight: 700;
-      line-height: 1.35;
+      font-size: 0.95rem;
     }
 
-    .advice-en {
-      font-size: 0.92rem;
-      line-height: 1.6;
+    .guidance-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .guidance-text-en {
+      font-size: 0.9rem;
       color: var(--text-muted);
+      margin-top: 8px;
     }
 
-    .advice-ur {
-      font-family: "Noto Nastaliq Urdu", serif;
-      font-size: 1.04rem;
+    .guidance-text-ur {
+      font-family: 'Noto Nastaliq Urdu', serif;
+      font-size: 1.05rem;
       line-height: 2.1;
       direction: rtl;
       text-align: right;
       color: var(--text-main);
+      margin-top: 6px;
     }
 
-    /* About Us & Contact Us Grids */
-    .page-grid {
-      width: 100%;
+    .mini-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* About & Contact Cards */
+    .info-grid {
       display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 18px;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
 
-    .span-12 { grid-column: span 12; }
-    .span-6  { grid-column: span 6; }
-    .span-4  { grid-column: span 4; }
-
-    .team-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
+    .info-list {
+      margin-top: 12px;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
     }
 
-    .avatar-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      font-family: "Plus Jakarta Sans", sans-serif;
-      font-weight: 800;
-      font-size: 1.15rem;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .team-name {
-      font-size: 1.12rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .team-role {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--accent-text);
+    .info-list li {
       margin-bottom: 8px;
     }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .demo-notice {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
       margin-bottom: 14px;
     }
 
-    .form-group label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .form-input, .form-textarea {
-      width: 100%;
-      background: var(--pill-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.9rem;
-      color: var(--text-main);
-      outline: none;
-    }
-
-    .form-input:focus, .form-textarea:focus {
-      border-color: var(--btn-primary);
-    }
-
-    .form-textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    .contact-item {
-      background: var(--pill-bg);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .form-group {
       margin-bottom: 12px;
     }
 
-    /* Mobile Dock */
-    .mobile-dock { display: none; }
-
-    @media (max-width: 1100px) {
-      :root { --container-pad: 28px; }
-      .col-scanner, .col-right, .span-6, .span-4 { grid-column: span 12; }
-      .hero-grid { grid-template-columns: 1fr; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
     }
 
-    @media (max-width: 768px) {
-      :root { --container-pad: 16px; }
-      body { padding-bottom: 84px; }
-      .hero { padding: 16px 16px 42px; }
-      .workspace { padding: 0 16px 24px; margin-top: -22px; }
-      .hero-title { font-size: 1.75rem; }
-      .nav-tabs { display: none; }
-      .col-right { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
 
-      .mobile-dock {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: var(--card-bg);
-        border-top: 1px solid var(--card-border);
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        z-index: 50;
+    .demo-feedback {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .hero-content,
+      .studio-grid,
+      .metrics-row,
+      .guidance-row,
+      .info-grid {
+        grid-template-columns: 1fr;
       }
-
-      .dock-btn {
-        background: transparent;
-        border: none;
-        color: var(--text-muted);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        font-size: 0.72rem;
-        font-weight: 600;
-        cursor: pointer;
-        padding: 4px 0;
-      }
-
-      .dock-btn.active { color: var(--btn-primary); }
     }
   </style>
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <nav class="navbar">
-        <div class="brand">
-          <!-- Neural Leaf Mark SVG -->
-          <div class="brand-logo" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M19.5 4.5C12.5 4.5 6.5 8.2 5.2 14.8C4.8 16.8 5.2 18.8 5.2 18.8C5.2 18.8 7.2 19.2 9.2 18.8C15.8 17.5 19.5 11.5 19.5 4.5Z" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M5 19L12.5 11.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-              <path d="M12.5 11.5H15.5M12.5 11.5V8.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-              <circle cx="15.8" cy="11.5" r="1.4" fill="#4ADE80"/>
-              <circle cx="12.5" cy="8.2" r="1.4" fill="#FFFFFF"/>
-            </svg>
-          </div>
-          <span class="font-display">AI Eco Vision</span>
-        </div>
+  <header class="hero-wrapper">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-icon">♻</span>
+        <span>AI Eco Vision</span>
+      </div>
 
-        <!-- Strictly 3 Tabs: Only One Active Highlight at Any Time -->
-        <div class="nav-tabs" role="tablist">
-          <button class="nav-tab active" id="tabHome" onclick="switchPage('home')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            Home
-          </button>
-          <button class="nav-tab" id="tabAbout" onclick="switchPage('about')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            About Us
-          </button>
-          <button class="nav-tab" id="tabContact" onclick="switchPage('contact')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            Contact Us
-          </button>
-        </div>
-
-        <div class="nav-actions">
-          <button class="btn-nav" onclick="speakCurrent()" title="Read guidance aloud">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            Speak
-          </button>
-          <button class="btn-nav" onclick="toggleTheme()" id="themeBtn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            <span id="themeText">Dark</span>
-          </button>
-        </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('home', this)">Home</button>
+        <button class="nav-btn" onclick="switchTab('about', this)">About Us</button>
+        <button class="nav-btn" onclick="switchTab('contact', this)">Contact Us</button>
       </nav>
 
-      <div class="hero-grid">
-        <div>
-          <div class="hero-kicker">Offline Smart Recycling Assistant • Built by Mazz & Assadullah</div>
-          <h1 class="hero-title">AI Eco Vision Studio</h1>
-          <div class="hero-cta-row">
-            <button class="btn btn-solid" onclick="switchPage('home'); startCamera();">
-              Start Live Camera
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-            <button class="btn btn-hero-tint" onclick="switchPage('home'); triggerUpload();">
-              Upload Photo
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-          </div>
-        </div>
+      <div class="header-actions">
+        <button class="pill-btn" onclick="speakEnglishGuidance()">🔊 Speak (EN)</button>
+        <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+      </div>
+    </div>
 
-        <div class="status-card">
-          <div class="status-card-top">
-            <span>Local Inference Engine</span>
-            <span class="badge-live">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
-              100% Offline
-            </span>
-          </div>
-          <div class="status-metric font-display" id="heroMetric">Ready to Scan</div>
-          <div class="status-sub" id="heroSub">5 Categories • Plastic, Paper, Glass, Metal, Organic</div>
+    <div class="hero-content">
+      <div>
+        <div class="hero-subtitle">Offline Smart Recycling Assistant • Built by Mazz & Assadullah</div>
+        <h1 class="hero-title">AI Eco Vision Studio</h1>
+        <div class="cta-row">
+          <button class="btn-primary" onclick="startCamera()">Start Live Camera →</button>
+          <button class="btn-secondary" onclick="document.getElementById('fileInput').click()">Upload Photo →</button>
+          <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileUpload(event)" />
         </div>
+      </div>
+
+      <div class="status-banner">
+        <div class="status-banner-top">
+          <span>Local Inference Engine</span>
+          <span class="offline-badge">● 100% Offline</span>
+        </div>
+        <div class="status-headline" id="bannerHeadline">Ready to Scan</div>
+        <div class="status-meta">5 Categories • Plastic, Paper, Glass, Metal, Organic</div>
       </div>
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- =========================================================
-         PAGE 1: HOME (SCANNER + 4 RESULT CARDS)
-         ========================================================= -->
-    <section class="view-section active" id="pageHome">
-      <div class="home-grid">
-        <!-- Left Half: Camera / Image Viewport -->
-        <div class="card col-scanner">
-          <div class="card-head">
-            <div class="card-label">
-              <span class="icon-badge">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-              </span>
-              <span id="streamTitle">Visual Input Stream</span>
-            </div>
-            <span class="chip-green" id="streamBadge">Standby</span>
+  <main class="container">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-section active">
+      <div class="studio-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" id="viewerTitle">Visual Input Stream</span>
+            <span class="badge-chip" id="streamBadge">Standby</span>
           </div>
 
-          <div class="viewport">
-            <div class="empty-prompt" id="placeholder">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Start the live camera or upload a photo to classify waste</span>
+          <div class="viewer-box" id="viewerBox">
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <canvas id="overlayCanvas"></canvas>
+            <img id="resultPreview" alt="Classified waste preview" />
+            <div class="placeholder-text" id="viewerPlaceholder">
+              Start the live camera or upload a photo to classify waste
             </div>
-            <video id="video" autoplay playsinline></video>
-            <img id="previewImg" alt="Analyzed waste object" />
-            <div id="trackBox"><span id="trackTag">TARGET LOCKED</span></div>
           </div>
 
-          <div class="scanner-footer">
-            <button class="btn btn-solid" id="captureBtn" onclick="captureAndPredict()">
-              Capture & Classify
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-            <button class="btn btn-tint" onclick="triggerUpload()">
-              Browse Image
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-            <button class="btn btn-link" onclick="resetView()">
-              Reset
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
+          <div class="camera-controls" id="cameraControls">
+            <button class="btn-primary" onclick="captureAndPredict()">Capture & Classify</button>
+            <button class="mini-btn" onclick="stopCamera()">Stop Camera</button>
           </div>
-          <input type="file" id="fileInput" accept="image/*" hidden onchange="handleFileUpload(event)" />
         </div>
 
-        <!-- Right Half: 4 Clean Result Cards -->
-        <div class="col-right">
-          <div class="card">
-            <div class="card-head">
-              <div class="card-label">
-                <span class="icon-badge">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
-                </span>
-                Detected Class
-              </div>
+        <div class="right-stack">
+          <div class="metrics-row">
+            <div class="card">
+              <div class="card-title">Detected Class</div>
+              <div class="detected-value" id="detectedClass">STANDBY</div>
+              <span class="badge-chip" id="confidenceBadge">0.0% Confidence</span>
             </div>
-            <div class="kpi-value font-display" id="predLabel">STANDBY</div>
-            <span class="chip-green" id="confChip">0.0% Confidence</span>
-          </div>
 
-          <div class="card">
-            <div class="card-head">
-              <div class="card-label">
-                <span class="icon-badge">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                </span>
-                Target Bin
+            <div class="card">
+              <div class="card-title">Target Bin</div>
+              <div class="bin-display">
+                <div class="bin-swatch" id="binSwatch">♻</div>
+                <div class="bin-label" id="targetBin">Awaiting Scan</div>
               </div>
-            </div>
-            <div class="bin-display">
-              <div class="bin-icon-box" id="binSwatch">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>
-              </div>
-              <div class="bin-title" id="binName">Awaiting Scan</div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-head">
-              <div class="card-label">
-                <span class="icon-badge">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                </span>
-                English Guidance
+          <div class="guidance-row">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">English Guidance</span>
+                <button class="mini-btn" onclick="speakEnglishGuidance()">🔊 Speak</button>
               </div>
-              <button class="btn-mini" onclick="speakCurrent()">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                Speak
-              </button>
+              <p class="guidance-text-en" id="enGuidance">
+                Upload an image or scan a waste item to see disposal steps.
+              </p>
             </div>
-            <div class="advice-en" id="adviceEn">
-              Present an item to the camera or upload an image for sorting steps.
-            </div>
-          </div>
 
-          <div class="card">
-            <div class="card-head">
-              <div class="card-label">
-                <span class="icon-badge">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
-                </span>
-                اردو رہنمائی
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">اردو رہنمائی</span>
               </div>
-            </div>
-            <div class="advice-ur" id="adviceUr">
-              اشیاء کی شناخت کے لیے کیمرہ آن کریں یا تصویر اپ لوڈ کریں۔
+              <p class="guidance-text-ur" id="urGuidance">
+                کوڑے کی قسم جاننے کے لیے تصویر اپ لوڈ کریں یا کیمرہ استعمال کریں۔
+              </p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- =========================================================
-         PAGE 2: ABOUT US (MAZZ & ASSADULLAH)
-         ========================================================= -->
-    <section class="view-section" id="pageAbout">
-      <div class="page-grid">
-        <div class="card span-12">
-          <div class="card-head">
-            <div class="card-label">
-              <span class="icon-badge">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </span>
-              About AI Eco Vision Studio
-            </div>
-            <span class="chip-green">Exhibition Project</span>
-          </div>
-          <p class="advice-en">
-            <strong>AI Eco Vision Studio</strong> is an offline smart waste classification system built to make recycling effortless in schools, campuses, and homes. Using real-time computer vision, it identifies <strong>Plastic, Paper, Glass, Metal, and Organic</strong> waste in seconds and delivers instant sorting instructions in both <strong>English and Urdu</strong>—without requiring an internet connection.
-          </p>
+    <!-- ABOUT US TAB -->
+    <section id="tab-about" class="tab-section">
+      <div class="info-grid">
+        <div class="card">
+          <div class="card-title">Project Overview</div>
+          <ul class="info-list">
+            <li><strong>Developers:</strong> Mazz & Assadullah (Punjab Colleges, Bhara Kahu Campus — Science & AI Exhibition 2027).</li>
+            <li><strong>AI Architecture:</strong> Pretrained MobileNetV2 (1,280 visual features) paired with StandardScaler + Logistic Regression.</li>
+            <li><strong>Motion Detection:</strong> OpenCV frame differencing (<code>cv2.absdiff</code>) isolates moving objects prior to classification.</li>
+            <li><strong>Uncertainty Guardrail:</strong> Predictions below 60% confidence return <strong>UNKNOWN</strong> to avoid wrong bin suggestions.</li>
+          </ul>
         </div>
 
-        <div class="card span-6">
-          <div class="team-card">
-            <div class="avatar-box">MZ</div>
-            <div>
-              <div class="team-name font-display">Mazz</div>
-              <div class="team-role">Co-Creator • AI Pipeline & Full-Stack Interface</div>
-              <p class="advice-en">
-                Designed the studio interface, integrated the offline computer vision inference engine, and built the real-time camera tracking and bilingual audio workflow.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="card span-6">
-          <div class="team-card">
-            <div class="avatar-box">AS</div>
-            <div>
-              <div class="team-name font-display">Assadullah</div>
-              <div class="team-role">Co-Creator • Dataset Engineering & Testing</div>
-              <p class="advice-en">
-                Curated the multi-category waste image dataset, structured the 5 recycling bin guidelines, and led real-world accuracy testing across lighting conditions.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="card span-4">
-          <div class="card-label" style="margin-bottom:8px;">100% Offline Execution</div>
-          <p class="advice-en">Runs locally on any standard laptop with zero cloud latency or API costs.</p>
-        </div>
-
-        <div class="card span-4">
-          <div class="card-label" style="margin-bottom:8px;">Bilingual Accessibility</div>
-          <p class="advice-en">Clear visual bin badges paired with English and Urdu guidance for every user.</p>
-        </div>
-
-        <div class="card span-4">
-          <div class="card-label" style="margin-bottom:8px;">Adaptable Learning</div>
-          <p class="advice-en">Fast local recognition trained across everyday recyclable materials.</p>
+        <div class="card">
+          <div class="card-title">Color-Coded Disposal Bins</div>
+          <ul class="info-list">
+            <li><strong>Plastic (Blue Bin):</strong> Empty bottles, containers, and clean packaging.</li>
+            <li><strong>Paper (Green Bin):</strong> Cardboard, notebooks, newspapers, and clean cartons.</li>
+            <li><strong>Glass (Yellow Bin):</strong> Clear, green, or brown bottles and jars.</li>
+            <li><strong>Metal (Grey Bin):</strong> Aluminum cans, tin containers, and clean foil.</li>
+            <li><strong>Organic (Brown Bin):</strong> Fruit peels, food scraps, and garden leaves.</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- =========================================================
-         PAGE 3: CONTACT US (MAZZ & ASSADULLAH)
-         ========================================================= -->
-    <section class="view-section" id="pageContact">
-      <div class="page-grid">
-        <div class="card span-6">
-          <div class="card-head">
-            <div class="card-label">
-              <span class="icon-badge">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              Send Feedback or Inquiry
-            </div>
-          </div>
-
-          <form onsubmit="submitContactForm(event)">
-            <div class="form-group">
-              <label for="senderName">Your Name</label>
-              <input class="form-input" id="senderName" type="text" placeholder="Enter your name" required />
-            </div>
-            <div class="form-group">
-              <label for="senderTopic">Topic</label>
-              <input class="form-input" id="senderTopic" type="text" placeholder="Exhibition Feedback / Project Inquiry" required />
-            </div>
-            <div class="form-group">
-              <label for="senderMsg">Message</label>
-              <textarea class="form-textarea" id="senderMsg" placeholder="Write your message for Mazz & Assadullah..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-solid">
-              Send Message
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-            <div class="advice-en" id="contactFeedback" style="margin-top:12px; font-weight:600; color:var(--accent-text);"></div>
-          </form>
+    <!-- CONTACT US TAB -->
+    <section id="tab-contact" class="tab-section">
+      <div class="card" style="max-width: 640px; margin: 0 auto;">
+        <div class="card-header">
+          <span class="card-title">Contact Project Team</span>
+          <span class="badge-chip">Offline Demo</span>
         </div>
 
-        <div class="card span-6">
-          <div class="card-head">
-            <div class="card-label">
-              <span class="icon-badge">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-              </span>
-              Project Team Directory
-            </div>
-          </div>
+        <div class="demo-notice">
+          Demo form only — messages are not saved or transmitted
+        </div>
 
-          <div class="contact-item">
-            <div class="avatar-box" style="width:42px; height:42px; font-size:0.95rem;">MZ</div>
-            <div>
-              <div style="font-weight:700; font-size:0.95rem;">Mazz</div>
-              <div class="advice-en" style="font-size:0.84rem;">Lead Developer & System Architect</div>
-            </div>
+        <form onsubmit="handleDemoContact(event)">
+          <div class="form-group">
+            <label for="senderName">Your Name</label>
+            <input type="text" id="senderName" placeholder="Enter your name" required />
           </div>
+          <div class="form-group">
+            <label for="senderMsg">Feedback or Question</label>
+            <textarea id="senderMsg" rows="4" placeholder="Write a message about AI Eco Vision Studio..." required></textarea>
+          </div>
+          <button type="submit" class="btn-primary">Preview Demo Submission</button>
+        </form>
 
-          <div class="contact-item">
-            <div class="avatar-box" style="width:42px; height:42px; font-size:0.95rem;">AS</div>
-            <div>
-              <div style="font-weight:700; font-size:0.95rem;">Assadullah</div>
-              <div class="advice-en" style="font-size:0.84rem;">Co-Developer & Dataset Lead</div>
-            </div>
-          </div>
-
-          <div class="contact-item" style="margin-bottom:0;">
-            <div class="icon-badge" style="width:42px; height:42px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            </div>
-            <div>
-              <div style="font-weight:700; font-size:0.95rem;">Location & Deployment</div>
-              <div class="advice-en" style="font-size:0.84rem;">Islamabad, Pakistan • Local Offline Server (127.0.0.1:5000)</div>
-            </div>
-          </div>
+        <div class="demo-feedback" id="demoFeedback">
+          Demo form only — messages are not saved or transmitted.
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Clean 4-Button Mobile Dock -->
-  <nav class="mobile-dock" aria-label="Mobile navigation">
-    <button class="dock-btn active" id="dockHome" onclick="switchPage('home')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      Home
-    </button>
-    <button class="dock-btn" id="dockAbout" onclick="switchPage('about')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-      About Us
-    </button>
-    <button class="dock-btn" id="dockContact" onclick="switchPage('contact')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-      Contact
-    </button>
-    <button class="dock-btn" onclick="speakCurrent()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-      Speak
-    </button>
-  </nav>
-
-  <canvas id="workCanvas" hidden></canvas>
-
   <script>
-    const video = document.getElementById("video");
-    const previewImg = document.getElementById("previewImg");
-    const placeholder = document.getElementById("placeholder");
-    const captureBtn = document.getElementById("captureBtn");
-    const trackBox = document.getElementById("trackBox");
-
-    let stream = null;
+    let videoStream = null;
     let trackTimer = null;
     let latestBox = null;
+    const captureCanvas = document.createElement('canvas');
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btn.classList.add('active');
+    }
 
     function toggleTheme() {
-      document.body.classList.toggle("dark");
-      const isDark = document.body.classList.contains("dark");
-      document.getElementById("themeText").textContent = isDark ? "Light" : "Dark";
+      const isDark = document.body.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀ Light' : '🌙 Dark';
     }
 
-    function switchPage(page) {
-      // Clear all active states first so only ONE tab is ever highlighted white
-      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
-      document.querySelectorAll(".nav-tab, .dock-btn").forEach(btn => btn.classList.remove("active"));
-
-      if (page === "home") {
-        document.getElementById("pageHome").classList.add("active");
-        document.getElementById("tabHome").classList.add("active");
-        document.getElementById("dockHome").classList.add("active");
-      } else if (page === "about") {
-        stopCamera();
-        document.getElementById("pageAbout").classList.add("active");
-        document.getElementById("tabAbout").classList.add("active");
-        document.getElementById("dockAbout").classList.add("active");
-      } else if (page === "contact") {
-        stopCamera();
-        document.getElementById("pageContact").classList.add("active");
-        document.getElementById("tabContact").classList.add("active");
-        document.getElementById("dockContact").classList.add("active");
-      }
+    let preferredVoice = null;
+    function loadPreferredVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      preferredVoice =
+        voices.find(v => /Aria|Jenny|Natural|Sonia|Libby/i.test(v.name) && v.lang.startsWith('en')) ||
+        voices.find(v => /Zira|Google UK English Female|Google US English/i.test(v.name)) ||
+        voices.find(v => v.lang.startsWith('en')) ||
+        null;
+    }
+    if ('speechSynthesis' in window) {
+      loadPreferredVoice();
+      window.speechSynthesis.onvoiceschanged = loadPreferredVoice;
     }
 
-    function triggerUpload() {
-      document.getElementById("fileInput").click();
-    }
+    function speakEnglishGuidance() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      if (!preferredVoice) loadPreferredVoice();
 
-    function resetView() {
-      stopCamera();
-      video.style.display = "none";
-      previewImg.style.display = "none";
-      placeholder.style.display = "flex";
-      document.getElementById("streamTitle").textContent = "Visual Input Stream";
-      document.getElementById("streamBadge").textContent = "Standby";
-      document.getElementById("predLabel").textContent = "STANDBY";
-      document.getElementById("confChip").textContent = "0.0% Confidence";
-      document.getElementById("heroMetric").textContent = "Ready to Scan";
-      document.getElementById("binName").textContent = "Awaiting Scan";
-      document.getElementById("binSwatch").style.background = "#0284c7";
-      document.getElementById("adviceEn").textContent = "Present an item to the camera or upload an image for sorting steps.";
-      document.getElementById("adviceUr").textContent = "اشیاء کی شناخت کے لیے کیمرہ آن کریں یا تصویر اپ لوڈ کریں۔";
+      const label = document.getElementById('detectedClass').textContent;
+      const text = document.getElementById('enGuidance').textContent.trim();
+      const utterance = new SpeechSynthesisUtterance(
+        label === 'STANDBY' ? text : `${label}. ${text}`
+      );
+      if (preferredVoice) utterance.voice = preferredVoice;
+      utterance.lang = 'en-US';
+      utterance.rate = 0.96;
+      utterance.pitch = 1.02;
+      window.speechSynthesis.speak(utterance);
     }
+    
 
     async function startCamera() {
+      switchTab('home', document.querySelector('.nav-btn'));
       stopCamera();
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        video.srcObject = stream;
-        video.style.display = "block";
-        previewImg.style.display = "none";
-        placeholder.style.display = "none";
-        captureBtn.style.display = "inline-flex";
-        document.getElementById("streamTitle").textContent = "Live Camera Feed";
-        document.getElementById("streamBadge").textContent = "Tracking Active";
-        document.getElementById("heroSub").textContent = "Hold waste item steady until green lock appears";
-        trackTimer = setInterval(trackMotionFrame, 350);
+        videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('webcamVideo');
+        const overlay = document.getElementById('overlayCanvas');
+        const preview = document.getElementById('resultPreview');
+        const placeholder = document.getElementById('viewerPlaceholder');
+
+        video.srcObject = videoStream;
+        video.style.display = 'block';
+        overlay.style.display = 'block';
+        preview.style.display = 'none';
+        placeholder.style.display = 'none';
+
+        document.getElementById('cameraControls').style.display = 'flex';
+        document.getElementById('viewerTitle').textContent = 'Live Camera Motion Tracker';
+        document.getElementById('streamBadge').textContent = 'Live Tracking';
+
+        trackTimer = setInterval(sendTrackFrame, 450);
       } catch (err) {
-        document.getElementById("heroSub").textContent = "Camera unavailable — use Upload Photo instead";
+        alert('Camera access unavailable. Please allow camera permissions or use Upload Photo.');
       }
     }
 
     function stopCamera() {
-      if (trackTimer) clearInterval(trackTimer);
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      stream = null;
+      if (trackTimer) {
+        clearInterval(trackTimer);
+        trackTimer = null;
+      }
+      if (videoStream) {
+        videoStream.getTracks().forEach(t => t.stop());
+        videoStream = null;
+      }
       latestBox = null;
-      trackBox.style.display = "none";
-      captureBtn.style.display = "none";
+      document.getElementById('webcamVideo').style.display = 'none';
+      document.getElementById('overlayCanvas').style.display = 'none';
+      document.getElementById('cameraControls').style.display = 'none';
     }
 
-    function grabFrameDataURL(sourceEl, maxDim = 480) {
-      const canvas = document.getElementById("workCanvas");
-      const w = sourceEl.videoWidth || sourceEl.naturalWidth || 480;
-      const h = sourceEl.videoHeight || sourceEl.naturalHeight || 360;
-      const scale = Math.min(1, maxDim / Math.max(w, h));
-      canvas.width = Math.round(w * scale);
-      canvas.height = Math.round(h * scale);
-      canvas.getContext("2d").drawImage(sourceEl, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", 0.85);
+    function grabVideoDataUrl() {
+      const video = document.getElementById('webcamVideo');
+      if (!video.videoWidth) return null;
+      captureCanvas.width = video.videoWidth;
+      captureCanvas.height = video.videoHeight;
+      captureCanvas.getContext('2d').drawImage(video, 0, 0);
+      return captureCanvas.toDataURL('image/jpeg', 0.85);
     }
 
-    async function trackMotionFrame() {
-      if (!stream || video.readyState < 2) return;
+    async function sendTrackFrame() {
+      const frame = grabVideoDataUrl();
+      if (!frame) return;
       try {
-        const res = await fetch("/track", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: grabFrameDataURL(video, 320) })
+        const res = await fetch('/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ frame })
         });
         const data = await res.json();
-        if (data.found && data.box) {
-          latestBox = data.box;
-          trackBox.style.display = "block";
-          trackBox.style.left = (data.box.x * 100) + "%";
-          trackBox.style.top = (data.box.y * 100) + "%";
-          trackBox.style.width = (data.box.w * 100) + "%";
-          trackBox.style.height = (data.box.h * 100) + "%";
-        } else {
-          latestBox = null;
-          trackBox.style.display = "none";
-        }
-      } catch (_) {}
+        latestBox = data.box || null;
+        drawTrackingOverlay(latestBox);
+      } catch (e) {}
     }
 
-    async function captureAndPredict() {
-      const dataUrl = grabFrameDataURL(video, 640);
-      const boxSnapshot = latestBox;
-      stopCamera();
-      video.style.display = "none";
-      previewImg.src = dataUrl;
-      previewImg.style.display = "block";
-      await sendToPredict(dataUrl, boxSnapshot);
-    }
+    function drawTrackingOverlay(box) {
+      const video = document.getElementById('webcamVideo');
+      const canvas = document.getElementById('overlayCanvas');
+      canvas.width = video.clientWidth;
+      canvas.height = video.clientHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    function handleFileUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      stopCamera();
-      const reader = new FileReader();
-      reader.onload = async () => {
-        video.style.display = "none";
-        placeholder.style.display = "none";
-        previewImg.src = reader.result;
-        previewImg.style.display = "block";
-        document.getElementById("streamTitle").textContent = "Uploaded Image Analysis";
-        await sendToPredict(reader.result, null);
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function sendToPredict(imageDataUrl, box) {
-      document.getElementById("streamBadge").textContent = "Analyzing...";
-      try {
-        const res = await fetch("/predict", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: imageDataUrl, box })
-        });
-        const data = await res.json();
-        previewImg.src = data.annotated_image;
-        document.getElementById("predLabel").textContent = data.label;
-        document.getElementById("confChip").textContent = data.confidence + "% Confidence";
-        document.getElementById("heroMetric").textContent = data.confidence + "% " + data.label.toUpperCase();
-        document.getElementById("binName").textContent = data.advice.bin;
-        document.getElementById("binSwatch").style.background = data.advice.color;
-        document.getElementById("adviceEn").textContent = data.advice.en;
-        document.getElementById("adviceUr").textContent = data.advice.ur;
-        document.getElementById("streamBadge").textContent = "Classified";
-        speakCurrent();
-      } catch (err) {
-        document.getElementById("streamBadge").textContent = "Error";
+      if (box && box.length === 4) {
+        const [x, y, w, h] = box;
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x * canvas.width, y * canvas.height, w * canvas.width, h * canvas.height);
+        document.getElementById('streamBadge').textContent = 'Target Locked';
+      } else {
+        document.getElementById('streamBadge').textContent = 'Scanning Motion';
       }
     }
 
-    function speakCurrent() {
-      if (!("speechSynthesis" in window)) return;
-      const textToSpeak = document.getElementById("adviceEn").textContent.trim();
-      if (!textToSpeak) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(textToSpeak);
-      window.speechSynthesis.speak(utter);
+    async function captureAndPredict() {
+      const frame = grabVideoDataUrl();
+      if (!frame) return;
+      await runPrediction(frame, latestBox, 'camera');
     }
 
-    function submitContactForm(e) {
-      e.preventDefault();
-      const name = document.getElementById("senderName").value.trim();
-      document.getElementById("contactFeedback").textContent =
-        "Thank you, " + name + "! Your message has been recorded for Mazz & Assadullah.";
-      e.target.reset();
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      switchTab('home', document.querySelector('.nav-btn'));
+      stopCamera();
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await runPrediction(reader.result, null, 'upload');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function runPrediction(imageDataUrl, box, source) {
+      document.getElementById('streamBadge').textContent = 'Analyzing...';
+      try {
+        const res = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: imageDataUrl, box, source })
+        });
+        const data = await res.json();
+
+        const label = (data.class_name || data.label || data.prediction || 'UNKNOWN').toUpperCase();
+        const conf = Number(data.confidence || 0).toFixed(1);
+        const binName = data.bin_name || data.bin || 'Check Label';
+        const binColor = data.bin_color || '#198754';
+        const enText = data.en_guidance || data.guidance_en || data.guidance || 'Dispose responsibly.';
+        const urText = data.ur_guidance || data.guidance_ur || 'مناسب کوڑے دان میں ڈالیں۔';
+        const previewSrc = data.preview_image || data.annotated_image || data.image || imageDataUrl;
+
+        stopCamera();
+        const preview = document.getElementById('resultPreview');
+        preview.src = previewSrc;
+        preview.style.display = 'block';
+        document.getElementById('viewerPlaceholder').style.display = 'none';
+        document.getElementById('viewerTitle').textContent =
+          source === 'upload' ? 'Uploaded Image Analysis' : 'Captured Frame Analysis';
+        document.getElementById('streamBadge').textContent = 'Classified';
+
+        document.getElementById('bannerHeadline').textContent = `${conf}% ${label}`;
+        document.getElementById('detectedClass').textContent = label;
+        document.getElementById('confidenceBadge').textContent = `${conf}% Confidence`;
+        document.getElementById('targetBin').textContent = binName;
+        document.getElementById('binSwatch').style.background = binColor;
+        document.getElementById('enGuidance').textContent = enText;
+        document.getElementById('urGuidance').textContent = urText;
+      } catch (err) {
+        document.getElementById('streamBadge').textContent = 'Error';
+        alert('Prediction failed. Make sure python app.py is running.');
+      }
+    }
+
+    function handleDemoContact(event) {
+      event.preventDefault();
+      document.getElementById('demoFeedback').style.display = 'block';
     }
   </script>
 </body>

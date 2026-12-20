@@ -1,24 +1,24 @@
-Total Original Images : 65
-Train Split (80%)     : 52 originals -> 312 augmented samples
-Unseen Test Split (20%): 13 originals
-Unseen Test Accuracy  : 100.0%
+Total Original Images : 365
+Train Split (80%)     : 292 originals -> 1752 augmented samples
+Unseen Test Split (20%): 73 originals
+Unseen Test Accuracy  : 89.04%
 
 Per-Class Metrics:
               precision    recall  f1-score   support
 
-     plastic       1.00      1.00      1.00         3
-       paper       1.00      1.00      1.00         2
-       glass       1.00      1.00      1.00         3
-       metal       1.00      1.00      1.00         3
-     organic       1.00      1.00      1.00         2
+     plastic       0.91      0.67      0.77        15
+       paper       0.87      0.93      0.90        14
+       glass       0.78      0.93      0.85        15
+       metal       0.93      0.93      0.93        15
+     organic       1.00      1.00      1.00        14
 
-    accuracy                           1.00        13
-   macro avg       1.00      1.00      1.00        13
-weighted avg       1.00      1.00      1.00        13
+    accuracy                           0.89        73
+   macro avg       0.90      0.89      0.89        73
+weighted avg       0.90      0.89      0.89        73
 
 Confusion Matrix (rows=actual, cols=predicted ['plastic', 'paper', 'glass', 'metal', 'organic']):
-[[3 0 0 0 0]
- [0 2 0 0 0]
- [0 0 3 0 0]
- [0 0 0 3 0]
- [0 0 0 0 2]]
+[[10  2  3  0  0]
+ [ 1 13  0  0  0]
+ [ 0  0 14  1  0]
+ [ 0  0  1 14  0]
+ [ 0  0  0  0 14]]
