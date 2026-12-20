@@ -298,20 +298,32 @@
       padding: 16px;
     }
 
-    .viewer-box video,
+    .video-stage {
+      position: relative;
+      display: none;
+      max-width: 100%;
+    }
+
+    .video-stage video {
+      display: block;
+      max-width: 100%;
+      max-height: 410px;
+      border-radius: 10px;
+    }
+
+    .video-stage canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
     .viewer-box img {
       max-width: 100%;
       max-height: 410px;
       border-radius: 10px;
-      display: none;
-    }
-
-    .viewer-box canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
       display: none;
     }
 
@@ -531,8 +543,10 @@
           </div>
 
           <div class="viewer-box" id="viewerBox">
-            <video id="webcamVideo" autoplay playsinline muted></video>
-            <canvas id="overlayCanvas"></canvas>
+            <div class="video-stage" id="videoStage">
+              <video id="webcamVideo" autoplay playsinline muted></video>
+              <canvas id="overlayCanvas"></canvas>
+            </div>
             <img id="resultPreview" alt="Classified waste preview" />
             <div class="placeholder-text" id="viewerPlaceholder">
               Start the live camera or upload a photo to classify waste
@@ -647,7 +661,23 @@
     let videoStream = null;
     let trackTimer = null;
     let latestBox = null;
+    let preferredVoice = null;
     const captureCanvas = document.createElement('canvas');
+
+    function loadPreferredVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      preferredVoice =
+        voices.find(v => /Aria|Jenny|Natural|Sonia|Libby/i.test(v.name) && v.lang.startsWith('en')) ||
+        voices.find(v => /Zira|Google UK English Female|Google US English/i.test(v.name)) ||
+        voices.find(v => v.lang.startsWith('en')) ||
+        null;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadPreferredVoice();
+      window.speechSynthesis.onvoiceschanged = loadPreferredVoice;
+    }
 
     function switchTab(tabName, btn) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
@@ -659,20 +689,6 @@
     function toggleTheme() {
       const isDark = document.body.classList.toggle('dark');
       document.getElementById('themeBtn').textContent = isDark ? '☀ Light' : '🌙 Dark';
-    }
-
-    let preferredVoice = null;
-    function loadPreferredVoice() {
-      const voices = window.speechSynthesis.getVoices();
-      preferredVoice =
-        voices.find(v => /Aria|Jenny|Natural|Sonia|Libby/i.test(v.name) && v.lang.startsWith('en')) ||
-        voices.find(v => /Zira|Google UK English Female|Google US English/i.test(v.name)) ||
-        voices.find(v => v.lang.startsWith('en')) ||
-        null;
-    }
-    if ('speechSynthesis' in window) {
-      loadPreferredVoice();
-      window.speechSynthesis.onvoiceschanged = loadPreferredVoice;
     }
 
     function speakEnglishGuidance() {
@@ -691,7 +707,6 @@
       utterance.pitch = 1.02;
       window.speechSynthesis.speak(utterance);
     }
-    
 
     async function startCamera() {
       switchTab('home', document.querySelector('.nav-btn'));
@@ -699,21 +714,20 @@
       try {
         videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         const video = document.getElementById('webcamVideo');
-        const overlay = document.getElementById('overlayCanvas');
+        const stage = document.getElementById('videoStage');
         const preview = document.getElementById('resultPreview');
         const placeholder = document.getElementById('viewerPlaceholder');
 
         video.srcObject = videoStream;
-        video.style.display = 'block';
-        overlay.style.display = 'block';
+        stage.style.display = 'inline-block';
         preview.style.display = 'none';
         placeholder.style.display = 'none';
 
         document.getElementById('cameraControls').style.display = 'flex';
         document.getElementById('viewerTitle').textContent = 'Live Camera Motion Tracker';
-        document.getElementById('streamBadge').textContent = 'Live Tracking';
+        document.getElementById('streamBadge').textContent = 'Scanning Motion';
 
-        trackTimer = setInterval(sendTrackFrame, 450);
+        trackTimer = setInterval(sendTrackFrame, 300);
       } catch (err) {
         alert('Camera access unavailable. Please allow camera permissions or use Upload Photo.');
       }
@@ -729,8 +743,7 @@
         videoStream = null;
       }
       latestBox = null;
-      document.getElementById('webcamVideo').style.display = 'none';
-      document.getElementById('overlayCanvas').style.display = 'none';
+      document.getElementById('videoStage').style.display = 'none';
       document.getElementById('cameraControls').style.display = 'none';
     }
 
@@ -761,6 +774,8 @@
     function drawTrackingOverlay(box) {
       const video = document.getElementById('webcamVideo');
       const canvas = document.getElementById('overlayCanvas');
+      if (!video.clientWidth || !video.clientHeight) return;
+
       canvas.width = video.clientWidth;
       canvas.height = video.clientHeight;
       const ctx = canvas.getContext('2d');
@@ -768,9 +783,21 @@
 
       if (box && box.length === 4) {
         const [x, y, w, h] = box;
+        const rx = x * canvas.width;
+        const ry = y * canvas.height;
+        const rw = w * canvas.width;
+        const rh = h * canvas.height;
+
         ctx.strokeStyle = '#22c55e';
         ctx.lineWidth = 3;
-        ctx.strokeRect(x * canvas.width, y * canvas.height, w * canvas.width, h * canvas.height);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(rx, Math.max(0, ry - 22), 115, 22);
+        ctx.fillStyle = '#052e16';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('TARGET LOCKED', rx + 8, Math.max(15, ry - 7));
+
         document.getElementById('streamBadge').textContent = 'Target Locked';
       } else {
         document.getElementById('streamBadge').textContent = 'Scanning Motion';
@@ -807,13 +834,13 @@
         });
         const data = await res.json();
 
-        const label = (data.class_name || data.label || data.prediction || 'UNKNOWN').toUpperCase();
+        const label = (data.class_name || 'UNKNOWN').toUpperCase();
         const conf = Number(data.confidence || 0).toFixed(1);
-        const binName = data.bin_name || data.bin || 'Check Label';
-        const binColor = data.bin_color || '#198754';
-        const enText = data.en_guidance || data.guidance_en || data.guidance || 'Dispose responsibly.';
-        const urText = data.ur_guidance || data.guidance_ur || 'مناسب کوڑے دان میں ڈالیں۔';
-        const previewSrc = data.preview_image || data.annotated_image || data.image || imageDataUrl;
+        const binName = data.bin_name || 'Check Label / Show Another Angle';
+        const binColor = data.bin_color || '#6b7280';
+        const enText = data.en_guidance || 'Not sure - show another angle.';
+        const urText = data.ur_guidance || 'یقین نہیں ہے — کسی دوسرے زاویے سے دکھائیں۔';
+        const previewSrc = data.preview_image || imageDataUrl;
 
         stopCamera();
         const preview = document.getElementById('resultPreview');
@@ -831,6 +858,9 @@
         document.getElementById('binSwatch').style.background = binColor;
         document.getElementById('enGuidance').textContent = enText;
         document.getElementById('urGuidance').textContent = urText;
+
+        // Automatically speak English guidance upon classification
+        speakEnglishGuidance();
       } catch (err) {
         document.getElementById('streamBadge').textContent = 'Error';
         alert('Prediction failed. Make sure python app.py is running.');
