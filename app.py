@@ -67,17 +67,22 @@ mobilenet.classifier = nn.Identity()
 mobilenet.eval()
 mobilenet.to(device)
 
+# Direct 224x224 resize matching train_model.py so full waste items stay in frame
 preprocess = transforms.Compose([
-    transforms.Resize(256),
-    transforms.CenterCrop(224),
+    transforms.Resize((224, 224)),
     transforms.ToTensor(),
     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
 
-# Built-in offline Haar Cascade to reject human faces as non-waste (UNKNOWN)
-face_cascade = cv2.CascadeClassifier(
-    cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-)
+# Optional Haar Cascade face detector (skipped safely if OpenCV build omits objdetect)
+face_cascade = None
+CascadeClass = getattr(cv2, "CascadeClassifier", None)
+if CascadeClass is not None and hasattr(cv2, "data"):
+    cascade_file = os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
+    if os.path.exists(cascade_file):
+        loaded = CascadeClass(cascade_file)
+        if not loaded.empty():
+            face_cascade = loaded
 
 
 def load_classifier():
@@ -125,7 +130,7 @@ def encode_data_url(bgr: np.ndarray) -> str:
 
 
 def contains_human_face(bgr: np.ndarray) -> bool:
-    if face_cascade.empty():
+    if face_cascade is None:
         return False
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     faces = face_cascade.detectMultiScale(
@@ -135,7 +140,6 @@ def contains_human_face(bgr: np.ndarray) -> bool:
 
 
 def classify_bgr(bgr: np.ndarray):
-    # Reject human faces as non-waste (UNKNOWN)
     if contains_human_face(bgr):
         return "UNKNOWN", 38.5
 
@@ -197,7 +201,6 @@ def track():
         area = cv2.contourArea(c)
         if area >= min_area and area > best_area:
             x, y, bw, bh = cv2.boundingRect(c)
-            # Ignore full-frame camera shake
             if bw < 0.92 * w or bh < 0.92 * h:
                 best_area = area
                 best_rect = [
@@ -213,7 +216,6 @@ def track():
         last_box_time = now
         return jsonify({"box": best_rect})
 
-    # Hold target lock for 1.5s when user holds item steady to capture
     if last_box is not None and (now - last_box_time) <= 1.5:
         return jsonify({"box": last_box})
 
@@ -237,7 +239,6 @@ def predict():
     annotated = full_bgr.copy()
     target_crop = full_bgr
 
-    # Crop tracked motion region in camera mode and draw green bounding box
     if source == "camera" and isinstance(box, list) and len(box) == 4:
         nx, ny, nw, nh = box
         pad_x = int(nw * w * 0.08)
@@ -254,7 +255,6 @@ def predict():
     label, confidence = classify_bgr(target_crop)
     guide = BIN_GUIDANCE.get(label.lower(), BIN_GUIDANCE["unknown"])
 
-    # Reset camera tracker after capture
     if source == "camera":
         prev_gray = None
         last_box = None
