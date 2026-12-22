@@ -1,4 +1,5 @@
 import base64
+import copy
 import io
 import os
 import pickle
@@ -52,29 +53,44 @@ BIN_GUIDANCE = {
         "ur_guidance": "پلاسٹک تھیلی سے الگ کر کے پھلوں کے چھلکے اور بچا ہوا کھانا بھورے کمپوسٹ ڈبے میں ڈالیں۔",
     },
     "unknown": {
-        "bin_name": "Check Label / Show Another Angle",
+        "bin_name": "Not Recognized / Non-Waste Item",
         "bin_color": "#6b7280",
-        "en_guidance": "Not sure - show another angle in clear lighting or hold a single waste item closer.",
-        "ur_guidance": "یقین نہیں ہے — بہتر روشنی میں کسی دوسرے زاویے سے دکھائیں۔",
+        "en_guidance": "Not sure — item does not belong to the 5 waste categories, or needs a clearer angle in good lighting.",
+        "ur_guidance": "یقین نہیں ہے — یہ چیز ان پانچ کچرے کی اقسام میں شامل نہیں یا بہتر روشنی میں واضح زاویے کی ضرورت ہے۔",
     },
 }
 
-# Load frozen MobileNetV2 feature extractor from local cache
+# Keywords from MobileNetV2's built-in 1,000 ImageNet classes that indicate non-waste objects
+NON_WASTE_KEYWORDS = (
+    "sweatshirt", "jersey", "cardigan", "suit", "coat", "shirt", "jean", "pajama",
+    "poncho", "abaya", "kimono", "vest", "apron", "miniskirt", "hoopskirt", "sarong",
+    "brassiere", "diaper", "sock", "mitten", "glove", "tie", "stole", "wool", "velvet",
+    "hat", "cap", "helmet", "bonnet", "sombrero", "bearskin", "mortarboard", "wig",
+    "mask", "sunglass", "eyeglasses", "spectacles", "neck brace", "bikini", "maillot",
+    "sandal", "clog", "boot", "shoe", "groom", "scuba", "player", "person", "face",
+    "hand", "finger", "laptop", "notebook", "monitor", "screen", "television", "phone",
+    "cellular", "ipod", "mouse", "keyboard", "remote", "camera", "watch", "clock",
+    "chair", "couch", "sofa", "bed", "desk", "table", "bookcase", "wardrobe", "curtain",
+    "window", "door", "barbershop", "library", "office", "studio", "home theater",
+)
+
+# Load frozen MobileNetV2 feature extractor + keep built-in ImageNet head for non-waste filtering
 device = torch.device("cpu")
 weights = models.MobileNet_V2_Weights.DEFAULT
+imagenet_categories = weights.meta.get("categories", [])
 mobilenet = models.mobilenet_v2(weights=weights)
+imagenet_head = copy.deepcopy(mobilenet.classifier).eval().to(device)
 mobilenet.classifier = nn.Identity()
 mobilenet.eval()
 mobilenet.to(device)
 
-# Direct 224x224 resize matching train_model.py so full waste items stay in frame
 preprocess = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
 
-# Optional Haar Cascade face detector (skipped safely if OpenCV build omits objdetect)
+# Optional Haar Cascade face detector
 face_cascade = None
 CascadeClass = getattr(cv2, "CascadeClassifier", None)
 if CascadeClass is not None and hasattr(cv2, "data"):
@@ -106,7 +122,6 @@ def load_classifier():
 
 scaler, classifier, class_names = load_classifier()
 
-# Motion tracking state
 prev_gray = None
 last_box = None
 last_box_time = 0.0
@@ -134,21 +149,38 @@ def contains_human_face(bgr: np.ndarray) -> bool:
         return False
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     faces = face_cascade.detectMultiScale(
-        gray, scaleFactor=1.15, minNeighbors=5, minSize=(45, 45)
+        gray, scaleFactor=1.1, minNeighbors=3, minSize=(40, 40)
     )
     return len(faces) > 0
 
 
-def classify_bgr(bgr: np.ndarray):
-    if contains_human_face(bgr):
-        return "UNKNOWN", 38.5
+def is_non_waste_semantic(feat_tensor: torch.Tensor) -> bool:
+    if not imagenet_categories:
+        return False
+    with torch.no_grad():
+        logits = imagenet_head(feat_tensor)
+        top3 = torch.topk(logits, k=3, dim=1).indices[0].tolist()
+    for idx in top3:
+        if 0 <= idx < len(imagenet_categories):
+            cat_name = imagenet_categories[idx].lower()
+            if any(kw in cat_name for kw in NON_WASTE_KEYWORDS):
+                return True
+    return False
 
-    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+
+def classify_bgr(target_bgr: np.ndarray, full_bgr: np.ndarray = None):
+    if contains_human_face(target_bgr) or (full_bgr is not None and contains_human_face(full_bgr)):
+        return "UNKNOWN", 32.0
+
+    rgb = cv2.cvtColor(target_bgr, cv2.COLOR_BGR2RGB)
     pil_img = Image.fromarray(rgb)
     tensor = preprocess(pil_img).unsqueeze(0).to(device)
 
     with torch.no_grad():
-        features = mobilenet(tensor).cpu().numpy()
+        feat_tensor = mobilenet(tensor)
+        if is_non_waste_semantic(feat_tensor):
+            return "UNKNOWN", 35.0
+        features = feat_tensor.cpu().numpy()
 
     if scaler is not None:
         features = scaler.transform(features)
@@ -252,7 +284,7 @@ def predict():
             target_crop = full_bgr[y1:y2, x1:x2]
             cv2.rectangle(annotated, (x1, y1), (x2, y2), (34, 197, 94), 3)
 
-    label, confidence = classify_bgr(target_crop)
+    label, confidence = classify_bgr(target_crop, full_bgr)
     guide = BIN_GUIDANCE.get(label.lower(), BIN_GUIDANCE["unknown"])
 
     if source == "camera":
