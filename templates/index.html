@@ -47,7 +47,6 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Top Hero Header */
     .hero-wrapper {
       background: linear-gradient(135deg, #0b3d26 0%, #146c43 65%, #198754 100%);
       color: #ffffff;
@@ -230,7 +229,6 @@
       color: #bbf7d0;
     }
 
-    /* Main Workspace */
     .container {
       max-width: 1240px;
       margin: 24px auto 48px;
@@ -416,7 +414,6 @@
       cursor: pointer;
     }
 
-    /* About & Contact Cards */
     .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -505,7 +502,7 @@
       </nav>
 
       <div class="header-actions">
-        <button class="pill-btn" onclick="speakEnglishGuidance()">🔊 Speak (EN)</button>
+        <button class="pill-btn" onclick="speakEnglishGuidance()">🔊 Speak in English</button>
         <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
       </div>
     </div>
@@ -533,7 +530,6 @@
   </header>
 
   <main class="container">
-    <!-- HOME TAB -->
     <section id="tab-home" class="tab-section active">
       <div class="studio-grid">
         <div class="card">
@@ -600,7 +596,6 @@
       </div>
     </section>
 
-    <!-- ABOUT US TAB -->
     <section id="tab-about" class="tab-section">
       <div class="info-grid">
         <div class="card">
@@ -626,7 +621,6 @@
       </div>
     </section>
 
-    <!-- CONTACT US TAB -->
     <section id="tab-contact" class="tab-section">
       <div class="card" style="max-width: 640px; margin: 0 auto;">
         <div class="card-header">
@@ -694,6 +688,7 @@
     function speakEnglishGuidance() {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
       if (!preferredVoice) loadPreferredVoice();
 
       const label = document.getElementById('detectedClass').textContent;
@@ -859,7 +854,6 @@
         document.getElementById('enGuidance').textContent = enText;
         document.getElementById('urGuidance').textContent = urText;
 
-        // Automatically speak English guidance upon classification
         speakEnglishGuidance();
       } catch (err) {
         document.getElementById('streamBadge').textContent = 'Error';

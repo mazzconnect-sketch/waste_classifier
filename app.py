@@ -1,5 +1,6 @@
 import base64
 import copy
+import gc
 import io
 import os
 import pickle
@@ -20,7 +21,6 @@ RETRAIN_PIN = "2027"
 CONFIDENCE_THRESHOLD = 60.0
 DEFAULT_CLASSES = ["plastic", "paper", "glass", "metal", "organic"]
 
-# Exact bin colors and English/Urdu guidance matching Slide 9
 BIN_GUIDANCE = {
     "plastic": {
         "bin_name": "Blue Recycling Bin (Plastic)",
@@ -55,12 +55,11 @@ BIN_GUIDANCE = {
     "unknown": {
         "bin_name": "Not Recognized / Non-Waste Item",
         "bin_color": "#6b7280",
-        "en_guidance": "Not sure — item does not belong to the 5 waste categories, or needs a clearer angle in good lighting.",
+        "en_guidance": "Not sure - item does not belong to the 5 waste categories, or needs a clearer angle in good lighting.",
         "ur_guidance": "یقین نہیں ہے — یہ چیز ان پانچ کچرے کی اقسام میں شامل نہیں یا بہتر روشنی میں واضح زاویے کی ضرورت ہے۔",
     },
 }
 
-# Keywords from MobileNetV2's built-in 1,000 ImageNet classes that indicate non-waste objects
 NON_WASTE_KEYWORDS = (
     "sweatshirt", "jersey", "cardigan", "suit", "coat", "shirt", "jean", "pajama",
     "poncho", "abaya", "kimono", "vest", "apron", "miniskirt", "hoopskirt", "sarong",
@@ -74,7 +73,6 @@ NON_WASTE_KEYWORDS = (
     "window", "door", "barbershop", "library", "office", "studio", "home theater",
 )
 
-# Load frozen MobileNetV2 feature extractor + keep built-in ImageNet head for non-waste filtering
 device = torch.device("cpu")
 weights = models.MobileNet_V2_Weights.DEFAULT
 imagenet_categories = weights.meta.get("categories", [])
@@ -90,7 +88,6 @@ preprocess = transforms.Compose([
     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
 
-# Optional Haar Cascade face detector
 face_cascade = None
 CascadeClass = getattr(cv2, "CascadeClassifier", None)
 if CascadeClass is not None and hasattr(cv2, "data"):
@@ -127,19 +124,26 @@ last_box = None
 last_box_time = 0.0
 
 
-def decode_data_url(data_url: str) -> np.ndarray:
+def decode_data_url(data_url: str, max_dim: int = 800) -> np.ndarray:
     encoded = data_url.split(",", 1)[1] if "," in data_url else data_url
     img_bytes = base64.b64decode(encoded)
     arr = np.frombuffer(img_bytes, dtype=np.uint8)
     bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
     if bgr is None:
         pil_img = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+        pil_img.thumbnail((max_dim, max_dim))
         bgr = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
+        return bgr
+
+    h, w = bgr.shape[:2]
+    if max(h, w) > max_dim:
+        scale = max_dim / float(max(h, w))
+        bgr = cv2.resize(bgr, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
     return bgr
 
 
 def encode_data_url(bgr: np.ndarray) -> str:
-    _, buf = cv2.imencode(".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+    _, buf = cv2.imencode(".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
     b64 = base64.b64encode(buf).decode("utf-8")
     return f"data:image/jpeg;base64,{b64}"
 
@@ -172,7 +176,8 @@ def classify_bgr(target_bgr: np.ndarray, full_bgr: np.ndarray = None):
     if contains_human_face(target_bgr) or (full_bgr is not None and contains_human_face(full_bgr)):
         return "UNKNOWN", 32.0
 
-    rgb = cv2.cvtColor(target_bgr, cv2.COLOR_BGR2RGB)
+    small_bgr = cv2.resize(target_bgr, (224, 224), interpolation=cv2.INTER_AREA)
+    rgb = cv2.cvtColor(small_bgr, cv2.COLOR_BGR2RGB)
     pil_img = Image.fromarray(rgb)
     tensor = preprocess(pil_img).unsqueeze(0).to(device)
 
@@ -209,7 +214,7 @@ def track():
     if not frame_url:
         return jsonify({"box": None})
 
-    frame = decode_data_url(frame_url)
+    frame = decode_data_url(frame_url, max_dim=480)
     h, w = frame.shape[:2]
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     gray = cv2.GaussianBlur(gray, (21, 21), 0)
@@ -266,7 +271,7 @@ def predict():
     if not image_url:
         return jsonify({"error": "No image provided"}), 400
 
-    full_bgr = decode_data_url(image_url)
+    full_bgr = decode_data_url(image_url, max_dim=800)
     h, w = full_bgr.shape[:2]
     annotated = full_bgr.copy()
     target_crop = full_bgr
@@ -286,10 +291,13 @@ def predict():
 
     label, confidence = classify_bgr(target_crop, full_bgr)
     guide = BIN_GUIDANCE.get(label.lower(), BIN_GUIDANCE["unknown"])
+    preview_b64 = encode_data_url(annotated)
 
     if source == "camera":
         prev_gray = None
         last_box = None
+
+    gc.collect()
 
     return jsonify({
         "class_name": label,
@@ -298,7 +306,7 @@ def predict():
         "bin_color": guide["bin_color"],
         "en_guidance": guide["en_guidance"],
         "ur_guidance": guide["ur_guidance"],
-        "preview_image": encode_data_url(annotated),
+        "preview_image": preview_b64,
     })
 
 
