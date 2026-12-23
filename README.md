@@ -15,9 +15,40 @@
 
 ---
 
-## Dataset & Evaluation Results
+# ♻️ AI Eco Vision Studio — Smart Waste Classification System
 
-Our dataset was built in two stages by **Mazz** and **Assadullah** (combining original smartphone photos taken across varied lighting/backgrounds with additional multi-angle samples added after the initial slides were prepared):
+[![Kaggle Dataset](https://img.shields.io/badge/Kaggle-AI%20Eco%20Vision%20Dataset-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/mazzconnect/ai-eco-vision-studio-dataset)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-MobileNetV2-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![Offline Ready](https://img.shields.io/badge/Mode-100%25%20Offline-22C55E?style=for-the-badge)
+
+**AI Eco Vision Studio** is an offline smart recycling assistant built by **Mazz & Assadullah** (Punjab Colleges, Bhara Kahu Campus — Science & AI Exhibition 2027). It identifies waste items in real time via webcam or uploaded photos and provides color-coded bin guidance with **English and Pakistani Urdu** text and voice playback.
+
+---
+
+## 📦 Dataset
+
+The custom waste image dataset used to train and evaluate this model is publicly available on Kaggle:
+
+* **Dataset Link:** [AI Eco Vision Studio Dataset on Kaggle](https://www.kaggle.com/datasets/mazzconnect/ai-eco-vision-studio-dataset)
+* **Classes (5 Categories):** `Plastic`, `Paper`, `Glass`, `Metal`, and `Organic`
+
+### Using the Dataset Locally
+1. Download and extract the dataset from [Kaggle](https://www.kaggle.com/datasets/mazzconnect/ai-eco-vision-studio-dataset).
+2. Place the category folders inside the `Photos/` directory:
+   ```text
+   waste_classifier/
+   ├── Photos/
+   │   ├── Glass/
+   │   ├── Metal/
+   │   ├── Organic/
+   │   ├── Paper/
+   │   └── Plastic/
+   ├── app.py
+   ├── train_model.py
+   ├── generate_audio.py
+   └── templates/
+       └── index.html
 
 ### Stage 1: Initial Baseline (Reported in Presentation Slides)
 - **Original Dataset:** 65 photos (5 classes × 13)
